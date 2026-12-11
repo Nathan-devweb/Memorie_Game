@@ -4,6 +4,7 @@
 
 /* Réinitialisation et police commune à tous les éléments */
 *, ::before, ::after {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
     font-family: Verdana, Geneva, Tahoma, sans-serif;
@@ -26,12 +27,15 @@
 
 /* Mise en page principale */
 body {
-    height: 90vh;
+    min-height: 100vh;
+    min-height: 100svh;
     background-color: rgb(78, 121, 220);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: clamp(12px, 2vh, 24px);
+    padding: 16px;
     transition: background 0.3s ease;
 }
 
@@ -72,12 +76,12 @@ h1 {
 
 /* Grille contenant les seize cartes */
 .cards-container {
-    height: 90%;
-    width: 95%;
+    width: min(95vw, 75vh, 850px);
+    height: auto;
+    aspect-ratio: 1;
     display: grid;
-    grid-template-rows: 1fr 1fr 1fr 1fr;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 1.5%;
+    grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+    gap: clamp(6px, 1.5vw, 14px);
     perspective: 1000px;
 }
 
@@ -85,7 +89,7 @@ h1 {
 .card {
     perspective: 800px;
     background: linear-gradient(135deg, blueviolet, red);
-    border-radius: 15px;
+    border-radius: clamp(8px, 1.5vw, 15px);
     overflow: hidden;
     transition: transform .4s linear 0.2s, opacity 0.1s;
     cursor: pointer;
@@ -128,4 +132,24 @@ img {
 @keyframes sécousse {
     from {translate: -10%;}
     to {translate: 10%;}
+}
+
+@media (max-width: 600px) {
+    header {
+        width: 100%;
+    }
+
+    p {
+        width: min(100%, 28rem);
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        text-align: center;
+    }
+
+    header p .time,
+    header p .time span {
+        font-size: clamp(10px, 2.7vw, 15px);
+        white-space: nowrap;
+    }
 }
