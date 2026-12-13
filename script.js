@@ -11,6 +11,12 @@ const imgList = [
 ]
 
 const cardsContainer = document.querySelector(".cards-container")
+const spanScore1 = document.querySelector(".score1")
+const spanScore2 = document.querySelector(".score2")
+const spanScore3 = document.querySelector(".score3")
+let score1 = 0
+let score2 = 0
+let score3 = 0
 
 // --------------------------------------------------
 // Création des cartes
@@ -28,10 +34,11 @@ function creatListImgRandom(list) {
     return listO
 }
 
-const usingList = creatListImgRandom(imgList)
 
 // Ajoute toutes les cartes mélangées dans le conteneur.
-function addCards(usingList) {
+function addCards() {
+    const usingList = creatListImgRandom(imgList)
+    console.log(usingList)
     for (let i = 0; i < usingList.length; i++) {
         const img = document.createElement("img")
         img.src = usingList[i]
@@ -39,41 +46,51 @@ function addCards(usingList) {
         const div = document.createElement("div")
         div.classList.add("card")
         div.appendChild(img)
+
         cardsContainer.appendChild(div)
+        
+        div.addEventListener("click", handleShow)
     }
 }
 
-addCards(usingList)
+addCards()
 
 // --------------------------------------------------
 // Gestion des cartes
 // --------------------------------------------------
 
-const cards = document.querySelectorAll(".card")
+let cards = document.querySelectorAll(".card")
 const imgs = document.querySelectorAll("img")
 
 // Ajoute les événements de clic sur chaque carte.
 cards.forEach(card => card.addEventListener("click", handleShow))
 cards.forEach(card => card.addEventListener("click", time))
+console.log(cards[0].firstElementChild.src)
 
 // Affiche la carte sélectionnée et vérifie lorsqu'une seconde carte est choisie.
 function handleShow(e) {
-    e.target.parentElement.classList.add("show")
+    this.classList.add("show")
     let elementShowed = document.querySelectorAll(".show")
     verificationAnswers(elementShowed)
 }
 
 function verificationAnswers(elmentChoiced) {
     if (elmentChoiced.length === 2) {
+
+        score1 += 1
+        spanScore1.textContent = formatNumber(score1)
+
+        cards.forEach(card => card.removeEventListener("click", handleShow))
         setTimeout(() => {
-            cards.forEach(card => card.removeEventListener("click", handleShow))
 
-            if (elmentChoiced[0].firstElementChild.src === elmentChoiced[1].firstElementChild.src) {
-                greatAnswer(elmentChoiced)
-                removeShow()
-                return
-            }
+        console.log(elmentChoiced[0].firstElementChild.src)
+        console.log(elmentChoiced[1].firstElementChild.src)
 
+        if (elmentChoiced[0].firstElementChild.src === elmentChoiced[1].firstElementChild.src) {
+            greatAnswer(elmentChoiced)
+            removeShow()
+            return
+        }
             badAnswer(elmentChoiced)
             removeShow()
         }, 600)
@@ -107,6 +124,7 @@ function badAnswer(elements) {
 function removeShow() {
     cards.forEach(card => card.classList.remove("show"))
     cards.forEach(card => card.addEventListener("click", handleShow))
+    document.querySelectorAll(".good").forEach(card => card.removeEventListener("click", handleShow))
 }
 
 // --------------------------------------------------
@@ -130,9 +148,11 @@ const spanMinute2 = document.querySelector(".min2")
 const spanMinute3 = document.querySelector(".min3")
 
 function time() {
+    cards.forEach(card => card.removeEventListener("click", time))
+    
     min1 = 0
     s1 = 0
-
+    
     const setIntervalID = setInterval(() => {
         s1 += 1
 
@@ -140,11 +160,10 @@ function time() {
             s1 = 0
             min1 += 1
         }
-
+        
         spanSecond1.textContent = formatNumber(s1)
         spanMinute1.textContent = formatNumber(min1)
-
-        cards.forEach(card => card.removeEventListener("click", time))
+        
         endTime(setIntervalID)
     }, 1000)
 }
@@ -152,6 +171,7 @@ function time() {
 function endTime(setIntervalID) {
     if (document.querySelectorAll(".good").length === 16) {
         clearInterval(setIntervalID)
+        cards.forEach(card => card.classList.remove("good"))
         bestTime(min1, s1)
     }
 }
@@ -159,31 +179,36 @@ function endTime(setIntervalID) {
 function bestTime(minute, second) {
     const seconds = (minute * 60) + second
     const bestSevonds = (min2 * 60) + s2
-
+    
     min2 = min1
     s2 = s1
-
-    if (seconds > bestSevonds) {
+    score2 =  score1
+    
+    if ((seconds < bestSevonds) || (bestSevonds === 0)) {
         min3 = min1
         s3 = s1
+    }
+    if (score1 < score3 || score3 === 0) {
+        score3 = score1
     }
 
     min1 = 0
     s1 = 0
-
+    score1 = 0
+    
+    spanScore1.textContent = formatNumber(score1)
+    spanScore2.textContent = formatNumber(score2)
+    spanScore3.textContent = formatNumber(score3)
+    
     spanSecond1.textContent = formatNumber(s1)
     spanSecond2.textContent = formatNumber(s2)
     spanSecond3.textContent = formatNumber(s3)
     spanMinute1.textContent = formatNumber(min1)
     spanMinute2.textContent = formatNumber(min2)
     spanMinute3.textContent = formatNumber(min3)
-
-    setTimeout(() => {
-        document.querySelector(".succeed").remove()
-        addCards(usingList)
-    }, 2000)
-
-    cardsContainer.innerHTML = ""
+    
+    cards.forEach(card => card.remove())
+    clearInterval(setIntervalID)
     addSucceedDiv()
 }
 
@@ -193,4 +218,33 @@ function addSucceedDiv() {
     div.classList.add("succeed")
     div.textContent = "Great you won !"
     document.querySelector("body").append(div)
+    div.addEventListener("click", newGame)
+    setTimeout(() => {
+        div.textContent = "Rejouer"
+        div.classList.add("btn")
+    }, 2000)
+
+    function newGame(){
+        div.remove()
+        addCards()
+        cards = document.querySelectorAll(".card")
+        cards.forEach(card => card.addEventListener("click", time))
+    }
+
 }
+
+
+function resolve(){
+    setTimeout(()=> {
+        for (let i = 0; i < 15; i++) {
+            const sortedcards = [...cards].sort()
+            sortedcards[i]
+            setTimeout(() => {
+                sortedcards.forEach(card => {if(card.firstElementChild.src === cards[i].firstElementChild.src) card.click()});
+            }, 1000)
+        }
+    }, 2000)
+}
+
+
+setIntervalID =  setInterval(resolve)
