@@ -1,5 +1,4 @@
-// Liste des images utilisées pour créer les paires de cartes.
-const imgList = [
+const images = [
     "img/img (1).jpg",
     "img/img (2).jpg",
     "img/img (3).jpg",
@@ -10,187 +9,202 @@ const imgList = [
     "img/img (8).jpg"
 ]
 
-const cardsContainer = document.querySelector(".cards-container")
+const board = document.querySelector(".cards-container")
+const timerDisplay = document.querySelector("#current-time")
+const lastDisplay = document.querySelector("#last-time")
+const bestDisplay = document.querySelector("#best-time")
+const statusDisplay = document.querySelector("#game-status")
+const movesDisplay = document.querySelector("#moves")
+const restartButton = document.querySelector("#restart")
+const formatter = new Intl.NumberFormat("fr-FR", {
+    minimumIntegerDigits: 2,
+    useGrouping: false
+})
 
-// --------------------------------------------------
-// Création des cartes
-// --------------------------------------------------
+let firstCard = null
+let lockBoard = false
+let matchedPairs = 0
+let moves = 0
+let elapsedSeconds = 0
+let timerId = null
+let mismatchTimeoutId = null
+let bestSeconds = null
+let lastSeconds = null
 
-// Mélange une liste dupliquée afin d'obtenir une paire pour chaque image.
-function creatListImgRandom(list) {
-    const listO = [...list, ...list]
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60)
+    const remainingSeconds = seconds % 60
+    return `${formatter.format(minutes)}:${formatter.format(remainingSeconds)}`
+}
 
-    for (let i = listO.length - 1; i > 0; i--) {
+function shuffle(items) {
+    const shuffled = [...items]
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1))
-        ;[listO[i], listO[j]] = [listO[j], listO[i]]
+        ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
     }
 
-    return listO
+    return shuffled
 }
 
-const usingList = creatListImgRandom(imgList)
+function createCard(image, index) {
+    const card = document.createElement("button")
+    const picture = document.createElement("img")
 
-// Ajoute toutes les cartes mélangées dans le conteneur.
-function addCards(usingList) {
-    for (let i = 0; i < usingList.length; i++) {
-        const img = document.createElement("img")
-        img.src = usingList[i]
+    card.className = "card"
+    card.type = "button"
+    card.dataset.image = image
+    card.dataset.index = String(index)
+    card.setAttribute("aria-label", `Carte ${index + 1}, cachée`)
+    picture.src = image
+    picture.alt = ""
+    picture.draggable = false
+    card.append(picture)
 
-        const div = document.createElement("div")
-        div.classList.add("card")
-        div.appendChild(img)
-        cardsContainer.appendChild(div)
-    }
+    return card
 }
 
-addCards(usingList)
+function renderBoard() {
+    const deck = shuffle([...images, ...images])
+    const fragment = document.createDocumentFragment()
 
-// --------------------------------------------------
-// Gestion des cartes
-// --------------------------------------------------
-
-const cards = document.querySelectorAll(".card")
-const imgs = document.querySelectorAll("img")
-
-// Ajoute les événements de clic sur chaque carte.
-cards.forEach(card => card.addEventListener("click", handleShow))
-cards.forEach(card => card.addEventListener("click", time))
-
-// Affiche la carte sélectionnée et vérifie lorsqu'une seconde carte est choisie.
-function handleShow(e) {
-    e.target.parentElement.classList.add("show")
-    let elementShowed = document.querySelectorAll(".show")
-    verificationAnswers(elementShowed)
+    deck.forEach((image, index) => fragment.append(createCard(image, index)))
+    board.replaceChildren(fragment)
 }
 
-function verificationAnswers(elmentChoiced) {
-    if (elmentChoiced.length === 2) {
-        setTimeout(() => {
-            cards.forEach(card => card.removeEventListener("click", handleShow))
+function startTimer() {
+    if (timerId !== null) return
 
-            if (elmentChoiced[0].firstElementChild.src === elmentChoiced[1].firstElementChild.src) {
-                greatAnswer(elmentChoiced)
-                removeShow()
-                return
-            }
-
-            badAnswer(elmentChoiced)
-            removeShow()
-        }, 600)
-    }
-}
-
-// Marque les deux cartes comme trouvées.
-function greatAnswer(elements) {
-    elements.forEach(element => element.removeEventListener("click", handleShow))
-    elements.forEach(element => element.classList.add("good"))
-
-    document.querySelector("body").style = "background: lime;"
-
-    setTimeout(() => {
-        document.querySelector("body").style = "background: rgb(78, 121, 220);"
-    }, 300)
-}
-
-// Signale une paire incorrecte puis masque ses cartes.
-function badAnswer(elements) {
-    document.querySelector("body").style = "background: rgba(241, 25, 14, 0.833);"
-    elements.forEach(element => element.classList.add("error"))
-
-    setTimeout(() => {
-        elements.forEach(element => element.classList.remove("error"))
-        document.querySelector("body").style = "background: rgb(78, 121, 220);"
-    }, 300)
-}
-
-// Referme les cartes visibles et réactive leur clic.
-function removeShow() {
-    cards.forEach(card => card.classList.remove("show"))
-    cards.forEach(card => card.addEventListener("click", handleShow))
-}
-
-// --------------------------------------------------
-// Gestion du temps
-// --------------------------------------------------
-
-const formatNumber = (n) => String(n).padStart(2, '0')
-
-let min1 = 0
-let min2 = 0
-let min3 = 0
-let s1 = 0
-let s2 = 0
-let s3 = 0
-
-const spanSecond1 = document.querySelector(".second1")
-const spanSecond2 = document.querySelector(".second2")
-const spanSecond3 = document.querySelector(".second3")
-const spanMinute1 = document.querySelector(".min1")
-const spanMinute2 = document.querySelector(".min2")
-const spanMinute3 = document.querySelector(".min3")
-
-function time() {
-    min1 = 0
-    s1 = 0
-
-    const setIntervalID = setInterval(() => {
-        s1 += 1
-
-        if (s1 === 60) {
-            s1 = 0
-            min1 += 1
-        }
-
-        spanSecond1.textContent = formatNumber(s1)
-        spanMinute1.textContent = formatNumber(min1)
-
-        cards.forEach(card => card.removeEventListener("click", time))
-        endTime(setIntervalID)
+    timerId = window.setInterval(() => {
+        elapsedSeconds += 1
+        timerDisplay.textContent = formatTime(elapsedSeconds)
     }, 1000)
 }
 
-function endTime(setIntervalID) {
-    if (document.querySelectorAll(".good").length === 16) {
-        clearInterval(setIntervalID)
-        bestTime(min1, s1)
+function stopTimer() {
+    if (timerId === null) return
+
+    window.clearInterval(timerId)
+    timerId = null
+}
+
+function updateBestTime() {
+    if (bestSeconds === null || elapsedSeconds < bestSeconds) {
+        bestSeconds = elapsedSeconds
+        bestDisplay.textContent = formatTime(bestSeconds)
     }
 }
 
-function bestTime(minute, second) {
-    const seconds = (minute * 60) + second
-    const bestSevonds = (min2 * 60) + s2
+function finishGame(assisted = false) {
+    stopTimer()
+    lastSeconds = elapsedSeconds
+    lastDisplay.textContent = formatTime(lastSeconds)
+    if (assisted) {
+        statusDisplay.textContent = "Partie résolue automatiquement."
+    } else {
+        updateBestTime()
+        statusDisplay.textContent = `Bravo ! Partie terminée en ${formatTime(elapsedSeconds)}.`
+    }
+    restartButton.focus()
+}
 
-    min2 = min1
-    s2 = s1
+function clearMismatchTimeout() {
+    if (mismatchTimeoutId === null) return
 
-    if (seconds > bestSevonds) {
-        min3 = min1
-        s3 = s1
+    window.clearTimeout(mismatchTimeoutId)
+    mismatchTimeoutId = null
+}
+
+function revealCard(card) {
+    card.classList.add("is-revealed")
+    card.setAttribute("aria-label", `Carte ${Number(card.dataset.index) + 1}, révélée`)
+}
+
+function hideCard(card) {
+    card.classList.remove("is-revealed")
+    card.setAttribute("aria-label", `Carte ${Number(card.dataset.index) + 1}, cachée`)
+}
+
+function handleCardClick(event) {
+    const card = event.target.closest(".card")
+    if (!card || lockBoard || card.classList.contains("is-revealed") ||
+        card.classList.contains("is-matched")) return
+
+    startTimer()
+    revealCard(card)
+
+    if (firstCard === null) {
+        firstCard = card
+        return
     }
 
-    min1 = 0
-    s1 = 0
+    moves += 1
+    movesDisplay.textContent = String(moves)
 
-    spanSecond1.textContent = formatNumber(s1)
-    spanSecond2.textContent = formatNumber(s2)
-    spanSecond3.textContent = formatNumber(s3)
-    spanMinute1.textContent = formatNumber(min1)
-    spanMinute2.textContent = formatNumber(min2)
-    spanMinute3.textContent = formatNumber(min3)
+    if (firstCard.dataset.image === card.dataset.image) {
+        firstCard.classList.add("is-matched")
+        card.classList.add("is-matched")
+        firstCard.setAttribute("aria-label", "Paire trouvée")
+        card.setAttribute("aria-label", "Paire trouvée")
+        firstCard = null
+        matchedPairs += 1
 
-    setTimeout(() => {
-        document.querySelector(".succeed").remove()
-        addCards(usingList)
-    }, 2000)
+        if (matchedPairs === images.length) finishGame()
+        else statusDisplay.textContent = "Paire trouvée. Continuez !"
+        return
+    }
 
-    cardsContainer.innerHTML = ""
-    addSucceedDiv()
+    lockBoard = true
+    statusDisplay.textContent = "Pas de paire. Retenez leur position !"
+    const previousCard = firstCard
+    firstCard = null
+
+    mismatchTimeoutId = window.setTimeout(() => {
+        hideCard(previousCard)
+        hideCard(card)
+        lockBoard = false
+        mismatchTimeoutId = null
+        statusDisplay.textContent = "À vous de jouer."
+    }, 800)
 }
 
-// Affiche le message de victoire.
-function addSucceedDiv() {
-    const div = document.createElement("div")
-    div.classList.add("succeed")
-    div.textContent = "Great you won !"
-    document.querySelector("body").append(div)
+function solveGame() {
+    if (matchedPairs === images.length) return
+
+    clearMismatchTimeout()
+    firstCard = null
+    lockBoard = false
+
+    const remainingPairs = images.length - matchedPairs
+    const unmatchedCards = [...board.querySelectorAll(".card:not(.is-matched)")]
+
+    unmatchedCards.forEach(card => {
+        card.classList.remove("is-revealed")
+        card.classList.add("is-matched")
+        card.setAttribute("aria-label", "Paire trouvée")
+    })
+
+    matchedPairs = images.length
+    moves += remainingPairs
+    movesDisplay.textContent = String(moves)
+    finishGame(true)
 }
+
+function startNewGame() {
+    stopTimer()
+    clearMismatchTimeout()
+    firstCard = null
+    lockBoard = false
+    matchedPairs = 0
+    moves = 0
+    elapsedSeconds = 0
+    timerDisplay.textContent = formatTime(elapsedSeconds)
+    movesDisplay.textContent = "0"
+    statusDisplay.textContent = "Retournez deux cartes pour trouver une paire."
+    renderBoard()
+}
+
+board.addEventListener("click", handleCardClick)
+restartButton.addEventListener("click", startNewGame)
+renderBoard()

@@ -1,25 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="Un jeu de memory pour entraîner votre mémoire. Retrouvez les huit paires le plus vite possible !">
+    <title>Memory — Le jeu des paires</title>
     <link rel="stylesheet" href="style.css">
-    <title>Memorie Game</title>
 </head>
 <body>
-    <header>
-        <h1>MEmories game</h1>
+    <main class="game">
+        <header class="game-header">
+            <a class="brand" href="#" aria-label="Memory, accueil">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span>memory<span class="brand-dot">.</span></span>
+            </a>
+            <p class="eyebrow">LE PETIT DÉFI DU JOUR</p>
+            <h1>À vous de jouer<span class="title-dot">.</span></h1>
+            <p class="intro">Retrouvez les paires et faites travailler votre mémoire.</p>
+        </header>
 
-        <!-- Affichage du temps actuel, du dernier temps et du meilleur temps -->
-        <p>
-            <span class="time">Time: <span class="min1">00</span>:<span class="second1">00</span></span> 
-            <span class="time">Last time: <span class="min2">00</span>:<span class="second2">00</span></span>
-            <span class="time"><span class="best-time">👑Best time:</span> <span class="min3">00</span>:<span class="second3">00</span></span>
-        </p>
-    </header>
+        <section class="game-panel" aria-label="Jeu de memory">
+            <div class="game-toolbar">
+                <div class="stats" aria-label="Statistiques de la partie">
+                    <div class="stat">
+                        <span class="stat-label">TEMPS</span>
+                        <span class="stat-value" id="current-time" aria-live="off">00:00</span>
+                    </div>
+                    <span class="stat-divider" aria-hidden="true"></span>
+                    <div class="stat">
+                        <span class="stat-label">COUPS</span>
+                        <span class="stat-value"><span id="moves">0</span><span class="stat-suffix"> coups</span></span>
+                    </div>
+                    <span class="stat-divider" aria-hidden="true"></span>
+                    <div class="stat">
+                        <span class="stat-label">RECORD</span>
+                        <span class="stat-value" id="best-time">--:--</span>
+                    </div>
+                </div>
+                <button class="restart-button" id="restart" type="button">
+                    <span aria-hidden="true">↻</span>
+                    <span>Nouvelle partie</span>
+                </button>
+            </div>
 
-    <!-- Conteneur rempli automatiquement par script.js -->
-    <div class="cards-container"></div>
-    <script src="script.js"></script>
+            <div class="board-wrap">
+                <div class="cards-container" aria-label="Plateau de 16 cartes"></div>
+            </div>
+
+            <div class="game-footer">
+                <p id="game-status" aria-live="polite">Retournez deux cartes pour trouver une paire.</p>
+                <p class="last-result">Dernière partie <span id="last-time">--:--</span></p>
+            </div>
+        </section>
+
+        <footer class="page-footer">
+            <span>Créé par</span>
+            <strong>Yvan Nathan Kra</strong>
+        </footer>
+    </main>
+    <script src="script.js" defer></script>
 </body>
 </html>
