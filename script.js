@@ -38,7 +38,6 @@ function creatListImgRandom(list) {
 // Ajoute toutes les cartes mélangées dans le conteneur.
 function addCards() {
     const usingList = creatListImgRandom(imgList)
-    console.log(usingList)
     for (let i = 0; i < usingList.length; i++) {
         const img = document.createElement("img")
         img.src = usingList[i]
@@ -65,7 +64,6 @@ const imgs = document.querySelectorAll("img")
 // Ajoute les événements de clic sur chaque carte.
 cards.forEach(card => card.addEventListener("click", handleShow))
 cards.forEach(card => card.addEventListener("click", time))
-console.log(cards[0].firstElementChild.src)
 
 // Affiche la carte sélectionnée et vérifie lorsqu'une seconde carte est choisie.
 function handleShow(e) {
@@ -82,9 +80,6 @@ function verificationAnswers(elmentChoiced) {
 
         cards.forEach(card => card.removeEventListener("click", handleShow))
         setTimeout(() => {
-
-        console.log(elmentChoiced[0].firstElementChild.src)
-        console.log(elmentChoiced[1].firstElementChild.src)
 
         if (elmentChoiced[0].firstElementChild.src === elmentChoiced[1].firstElementChild.src) {
             greatAnswer(elmentChoiced)
@@ -245,6 +240,3 @@ function resolve(){
         }
     }, 2000)
 }
-
-
-setIntervalID =  setInterval(resolve)
